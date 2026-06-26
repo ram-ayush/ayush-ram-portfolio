@@ -6,6 +6,31 @@ import location_icon from '../../assets/location_icon.svg'
 import call_icon from '../../assets/call_icon.svg'
 
 const Contact = () => {
+  const [result, setResult] = React.useState("");
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    setResult("Sending....");
+    const formData = new FormData(event.target);
+
+    formData.append("access_key", "564103db-024e-4375-978c-0012fcf6ff07");
+
+    const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      setResult("Form Submitted Successfully!");
+      event.target.reset();
+    } else {
+      console.log("Error", data);
+      setResult(data.message);
+    }
+  };
+
   return (
     <div id='contact' className='contact'>
       <div className="contact-title">
@@ -28,14 +53,15 @@ const Contact = () => {
             </div>
           </div>
         </div>
-        <form className="contact-right">
+        <form onSubmit={onSubmit} className="contact-right">
           <label htmlFor="">Your Name</label>
-          <input type="text" placeholder='Enter your name' name='name' />
+          <input type="text" placeholder='Enter your name' name='name' required />
           <label htmlFor="">Your Email</label>
-          <input type="email" placeholder='Enter your email' name='email' />
+          <input type="email" placeholder='Enter your email' name='email' required />
           <label htmlFor="">Write your messages here</label>
-          <textarea name="message" rows="8" placeholder='Enter your message'></textarea>
+          <textarea name="message" rows="8" placeholder='Enter your message' required></textarea>
           <button type='submit' className="contact-submit">Submit now</button>
+          <span>{result}</span>
         </form>
       </div>
     </div>
